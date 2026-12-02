@@ -1,0 +1,29 @@
+name: Treinar CLAUDIO
+on:
+  push:
+    paths:
+      - "train/**"
+      - "data/**"
+      - ".github/workflows/treinar.yml"
+  workflow_dispatch:
+    inputs:
+      passos:
+        description: "Passos de treino"
+        default: "1500"
+jobs:
+  treinar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          pip install numpy
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python train/train.py --steps ${{ inputs.passos || '1500' }} --batch 16
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claudio-modelo
+          path: out/
